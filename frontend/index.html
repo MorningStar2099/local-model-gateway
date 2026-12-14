@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ModelHub · 本地模型总管家</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side" aria-label="主导航">
+    <div class="brand"><div class="logo"><svg viewBox="0 0 16 16" fill="none" stroke="var(--bg)" stroke-width="1.6"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><circle cx="11.5" cy="11.5" r="2.5"/></svg></div><span>ModelHub</span></div>
+    <a class="nav" href="#/overview" data-v="overview"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg><span class="nav-lbl">总览</span><span class="n" id="navModels"></span></a>
+    <a class="nav" href="#/apps" data-v="apps"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="5" cy="5" r="2.2"/><circle cx="11" cy="11" r="2.2"/><path d="M7 5h4a2 2 0 0 1 2 2v1.8M9 11H5a2 2 0 0 1-2-2V7.2"/></svg><span class="nav-lbl">调用方</span><span class="n" id="navApps"></span></a>
+    <a class="nav" href="#/logs" data-v="logs"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 3.5h10M3 8h10M3 12.5h6"/></svg><span class="nav-lbl">日志</span></a>
+    <a class="nav" href="#/settings" data-v="settings"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.8v1.7M8 12.5v1.7M1.8 8h1.7M12.5 8h1.7M3.6 3.6l1.2 1.2M11.2 11.2l1.2 1.2M3.6 12.4l1.2-1.2M11.2 4.8l1.2-1.2"/></svg><span class="nav-lbl">设置</span></a>
+    <div class="side-foot">
+      <div class="gw"><span id="gwPill" class="pill st-running" style="height:20px;padding:0 7px"><span class="dot"></span>网关在线</span></div>
+      <span class="mono" id="gwUrl">127.0.0.1:8800</span>
+      <span>统一 OpenAI 兼容接口，各软件只需连这一个地址</span>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div id="banner"></div>
+    <div class="top">
+      <div class="titles"><h1 id="vTitle">总览</h1><div class="sub" id="vSub"></div></div>
+      <div class="sp"></div>
+      <label class="search"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><input id="q" placeholder="搜索模型、后端、调用方" aria-label="搜索"></label>
+      <button class="btn icon" id="theme" aria-label="切换深浅色"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M13 9.5A5.5 5.5 0 1 1 6.5 3a4.5 4.5 0 0 0 6.5 6.5z"/></svg></button>
+      <button class="btn" id="scan" aria-label="扫描本地模型"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M13.5 8A5.5 5.5 0 1 1 11.8 4M13.5 2.5V5.5h-3"/></svg><span class="bl">扫描本地模型</span></button>
+      <button class="btn pri" id="addModel" aria-label="添加模型"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 3v10M3 8h10"/></svg><span class="bl">添加模型</span></button>
+    </div>
+
+    <!-- 总览 -->
+    <div class="view" id="v-overview">
+      <section class="res" aria-label="资源概况">
+        <div class="card kpi vram">
+          <div class="l"><span id="gpuName">显存占用</span><span id="vramFree"></span></div>
+          <div class="v" id="vramV"></div>
+          <div class="vram-bar" id="vramBar" role="img" aria-label="显存分配"></div>
+          <div class="legend" id="vramLegend"></div>
+        </div>
+        <div class="card kpi"><div class="l">已注册模型</div><div class="v" id="kInst"></div><div class="d" id="kDisk"></div></div>
+        <div class="card kpi"><div class="l">运行状态</div><div class="v" id="kRun"></div><div class="d" id="kRunD"></div></div>
+        <div class="card kpi"><div class="l">活跃调用方</div><div class="v" id="kApps"></div><div class="d" id="kReq"></div></div>
+      </section>
+      <div class="grid">
+        <section class="card" aria-label="模型列表">
+          <div class="panel-h"><h2>本地模型</h2>
+            <div class="seg" role="group" aria-label="按状态筛选">
+              <button class="on" data-s="all">全部</button><button data-s="loaded">已加载</button><button data-s="stopped">未启用</button>
+            </div>
+          </div>
+          <div class="tabs" id="tabs" role="tablist"></div>
+          <div class="thead"><span>模型</span><span>模态</span><span>后端</span><span>状态</span><span>资源</span><span style="justify-self:end">操作</span></div>
+          <div id="list"></div>
+        </section>
+        <aside class="card detail" id="detail" aria-live="polite"></aside>
+      </div>
+      <div class="bottom">
+        <section class="card">
+          <div class="panel-h"><h2>正在调用的软件</h2><a class="copy" href="#/apps" style="margin-left:auto;display:inline-flex;align-items:center">管理调用方</a></div>
+          <div id="appsMini"></div>
+        </section>
+        <section class="card">
+          <div class="panel-h"><h2>最近动态</h2><a class="copy" href="#/logs" style="margin-left:auto;display:inline-flex;align-items:center">查看全部日志</a></div>
+          <div class="log" id="logMini"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- 调用方 -->
+    <div class="view" id="v-apps">
+      <div class="vh"><p>每个软件一个 API Key。软件把 Base URL 设为网关地址、带上自己的 Key，就能按软件统计调用。</p><span class="sp" style="flex:1"></span><button class="btn pri" id="newApp"><span>新建调用方</span></button></div>
+      <section class="card" id="appsTable"></section>
+    </div>
+
+    <!-- 日志 -->
+    <div class="view" id="v-logs">
+      <section class="card"><div class="lfilter" id="logFilter"></div><div class="log" id="logFull"></div></section>
+    </div>
+
+    <!-- 设置 -->
+    <div class="view" id="v-settings">
+      <section class="card"><form class="form" id="settingsForm" onsubmit="return false"></form></section>
+    </div>
+  </main>
+</div>
+
+<div class="modal-bg" id="modal" role="dialog" aria-modal="true"><div class="modal" id="modalBody"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script src="mock.js"></script>
+<script src="api.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

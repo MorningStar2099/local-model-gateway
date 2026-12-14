@@ -1,0 +1,17 @@
+env: {}
+defaults: {ttl_s: 600, gpu_index: 0}
+processes:
+  demo:
+    port: 9001
+    cmd: 'bin/llama-cpp/llama-server.exe -m models/demo.gguf --host 127.0.0.1 --port ${PORT}'
+    health: /health
+    autostart: false
+models:
+  - id: demo
+    name: Demo
+    process: demo
+    modality: llm
+    path: models/demo.gguf
+    backend: llama-server
+    format: GGUF
+    endpoints: [/v1/chat/completions]

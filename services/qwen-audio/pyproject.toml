@@ -1,0 +1,21 @@
+[project]
+name = "qwen-audio"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "python-multipart>=0.0.12",
+    "torch>=2.7.0",
+    "qwen-asr>=0.0.6",
+    "soundfile>=0.12.1",
+    "numpy>=1.26.0",
+]
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu128" }
